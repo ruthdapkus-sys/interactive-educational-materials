@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Animal Habitats — Day 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --jungle: #0B3D1E;
+    --forest: #1A6B3A;
+    --moss: #3A8C5C;
+    --leaf: #6FCF8E;
+    --sun: #FFCC02;
+    --orange: #FF8C00;
+    --sky: #00C2D4;
+    --coral: #FF5A5F;
+    --purple: #9B5DE5;
+    --white: #F9FFF9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--jungle);
+    font-family: 'Nunito', sans-serif;
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: radial-gradient(ellipse at 60% 40%, #1A6B3A 0%, #0B3D1E 60%, #071F10 100%);
+    padding: 40px 20px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-emoji {
+    font-size: 2.2rem;
+    letter-spacing: 8px;
+    opacity: 0.25;
+    position: absolute;
+    top: 12px; left: 0; right: 0;
+  }
+  .hero h1 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--sun);
+    text-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--leaf);
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* NAME FIELD */
+  .name-wrap {
+    max-width: 480px;
+    margin: -22px auto 0;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid var(--leaf);
+    border-radius: 16px;
+    padding: 18px 24px;
+    position: relative;
+    z-index: 10;
+  }
+  .name-wrap label {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.1rem;
+    color: var(--sun);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .name-wrap input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--moss);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+  }
+  .name-wrap input::placeholder { color: rgba(255,255,255,0.4); }
+
+  /* TIMER BAR */
+  .timer-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    max-width: 700px;
+    margin: 28px auto 0;
+    padding: 0 16px;
+  }
+  .timer-cell {
+    background: rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .timer-cell .time {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.5rem;
+    color: var(--sun);
+  }
+  .timer-cell .label {
+    font-size: 0.75rem;
+    color: var(--leaf);
+    margin-top: 2px;
+  }
+
+  /* TOOLS */
+  .tools {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px 16px 0;
+  }
+  .tool-btn {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1rem;
+    padding: 10px 20px;
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .tool-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
+  .tool-epic { background: var(--sky); color: #003340; }
+  .tool-words { background: var(--orange); color: #fff; }
+
+  /* SECTION */
+  .section {
+    max-width: 760px;
+    margin: 32px auto 0;
+    padding: 0 16px;
+  }
+  .section-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.6rem;
+    color: var(--sun);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-circle {
+    width: 36px; height: 36px;
+    background: var(--sun);
+    color: var(--jungle);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  /* HABITAT CARDS */
+  .habitat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .habitat-card {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .habitat-card:hover, .habitat-card.selected {
+    background: rgba(111,207,142,0.2);
+    border-color: var(--leaf);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .habitat-card .hab-emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+  .habitat-card .hab-name {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.05rem;
+    color: var(--sun);
+  }
+  .habitat-card .hab-hint {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* FORM FIELDS */
+  .field-group { margin-bottom: 18px; }
+  .field-group label {
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.05rem;
+    color: var(--leaf);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .field-group input,
+  .field-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    resize: vertical;
+  }
+  .field-group input:focus,
+  .field-group textarea:focus {
+    outline: none;
+    border-color: var(--leaf);
+  }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--leaf), var(--forest));
+    color: var(--jungle);
+    font-family: 'Boogaloo', cursive;
+    font-size: 1.4rem;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+  /* CELEBRATION */
+  .celebration {
+    display: none;
+    text-align: center;
+    padding: 48px 24px;
+    font-family: 'Boogaloo', cursive;
+  }
+  .celebration .big-emoji { font-size: 4rem; }
+  .celebration h2 { font-size: 2rem; color: var(--sun); margin: 12px 0 8px; }
+  .celebration p { color: var(--leaf); font-size: 1.1rem; }
+
+  .spacer { height: 48px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-emoji">🗺️ 🌍 🏔️ 🌊 🌿 🌵 🧊 🍃</div>
+  <h1>🌍 Animal Habitats!</h1>
+  <p>Today you'll explore where animals live — and find the perfect home for YOUR animal!</p>
+</div>
+
+<div class="name-wrap">
+  <label>👤 Your Name</label>
+  <input type="text" id="studentName" placeholder="Type your first and last name..." oninput="syncName()">
+</div>
+
+<div class="timer-bar">
+  <div class="timer-cell"><div class="time">⏱ 13 min</div><div class="label">Habitats Lesson</div></div>
+  <div class="timer-cell"><div class="time">📝 35 min</div><div class="label">Research Journal</div></div>
+  <div class="timer-cell"><div class="time">🎮 12 min</div><div class="label">Bonus + Games</div></div>
+</div>
+
+<div class="tools">
+  <a class="tool-btn tool-epic" href="https://www.getepic.com/app" target="_blank">📚 Epic Books</a>
+  <a class="tool-btn tool-words" href="https://kids.wordsmyth.net/we/" target="_blank">📖 Wordsmyth Dictionary</a>
+</div>
+
+<!-- STEP 1: LEARN -->
+<div class="section">
+  <div class="section-title"><div class="step-circle">1</div> Learn the 7 Habitats</div>
+  <div class="habitat-grid">
+    <div class="habitat-card" onclick="selectHabitat('Ocean 🌊', 'A saltwater home covering most of Earth')">
+      <span class="hab-emoji">🌊</span>
+      <div class="hab-name">Ocean</div>
+      <div class="hab-hint">Saltwater • Waves • Fish & Whales</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Rainforest 🌴', 'A warm, rainy forest with thousands of species')">
+      <span class="hab-emoji">🌴</span>
+      <div class="hab-name">Rainforest</div>
+      <div class="hab-hint">Warm • Rainy • Dense Trees</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Desert 🏜️', 'A hot, dry land with very little rain')">
+      <span class="hab-emoji">🏜️</span>
+      <div class="hab-name">Desert</div>
+      <div class="hab-hint">Hot • Dry • Sandy or Rocky</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Grassland 🌾', 'Wide open plains with grasses and few trees')">
+      <span class="hab-emoji">🌾</span>
+      <div class="hab-name">Grassland</div>
+      <div class="hab-hint">Open • Grassy • Windy Plains</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Arctic 🧊', 'A freezing cold land covered in ice and snow')">
+      <span class="hab-emoji">🧊</span>
+      <div class="hab-name">Arctic</div>
+      <div class="hab-hint">Freezing • Ice • Snow</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Freshwater 💧', 'Rivers, lakes, and ponds with clean water')">
+      <span class="hab-emoji">💧</span>
+      <div class="hab-name">Freshwater</div>
+      <div class="hab-hint">Rivers • Lakes • Ponds</div>
+    </div>
+    <div class="habitat-card" onclick="selectHabitat('Forest 🌲', 'A cool woodland with tall trees and wildlife')">
+      <span class="hab-emoji">🌲</span>
+      <div class="hab-name">Forest</div>
+      <div class="hab-hint">Cool • Tall Trees • Wildlife</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: RESEARCH JOURNAL -->
+<div class="section">
+  <div class="section-title"><div class="step-circle">2</div> Your Research Journal</div>
+
+  <form id="habitatForm">
+    <input type="hidden" name="studentName" id="formName">
+    <input type="hidden" name="_subject" value="Animal Habitat Journal Submission">
+
+    <div class="field-group">
+      <label>🐾 What is your animal?</label>
+      <input type="text" name="animal" placeholder="e.g. Snow Leopard, Clownfish, Red Fox...">
+    </div>
+
+    <div class="field-group">
+      <label>🏠 My animal's habitat is... <span id="selectedHabitat" style="color:var(--sun)"></span></label>
+      <input type="text" name="habitat" id="habitatInput" placeholder="Click a habitat card above, or type it here!">
+    </div>
+
+    <div class="field-group">
+      <label>📝 In one sentence, describe this habitat:</label>
+      <textarea name="habitatDescription" rows="3" placeholder="A habitat is a place where an animal lives. Describe what it looks like..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>🔍 Why does your animal NEED this habitat? (2-3 sentences)</label>
+      <textarea name="whyHabitat" rows="4" placeholder="Think about: food, shelter, weather, water..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>🌟 One cool fact about your animal:</label>
+      <input type="text" name="coolFact" placeholder="Something amazing you learned!">
+    </div>
+
+    <button type="button" class="submit-btn" onclick="submitForm()">
+      🌿 Submit My Journal! 🌿
+    </button>
+  </form>
+
+  <div class="celebration" id="celebration">
+    <div class="big-emoji">🎉</div>
+    <h2>Amazing Work, Researcher!</h2>
+    <p>Your habitat journal has been sent to Ms. Dapkus!<br>You're becoming a real animal expert! 🐾</p>
+  </div>
+</div>
+
+<div class="spacer"></div>
+
+<script>
+function syncName() {
+  document.getElementById('formName').value = document.getElementById('studentName').value;
+}
+
+function selectHabitat(name, desc) {
+  document.querySelectorAll('.habitat-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('habitatInput').value = name;
+  document.getElementById('selectedHabitat').textContent = '→ ' + name;
+}
+
+function submitForm() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) { alert('Please enter your name first! 👤'); return; }
+
+  const form = document.getElementById('habitatForm');
+  const data = new FormData(form);
+  data.set('studentName', name);
+
+  fetch('https://formspree.io/f/meedqbpq', {
+    method: 'POST',
+    body: data,
+    headers: { 'Accept': 'application/json' }
+  }).then(r => {
+    if (r.ok) {
+      form.style.display = 'none';
+      document.getElementById('celebration').style.display = 'block';
+    } else {
+      alert('Hmm, something went wrong. Try again!');
+    }
+  }).catch(() => alert('Check your internet and try again!'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦕 Dino Spelling Adventure — Week 26</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dkgreen: #1b4332;
+    --lime: #52b788;
+    --yellow: #ffd166;
+    --orange: #f4845f;
+    --red: #e63946;
+    --sky: #a8dadc;
+    --purple: #9b5de5;
+    --pink: #f15bb5;
+    --blue: #00bbf9;
+    --cream: #fefae0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dkgreen);
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  /* TAB BAR */
+  .tab-bar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; gap: 6px;
+    padding: 10px 14px;
+    background: var(--dkgreen);
+    border-bottom: 3px solid var(--lime);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border: none; border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    background: rgba(255,255,255,.1);
+    color: #fff;
+    transition: all .2s;
+  }
+  .tab-btn:hover { background: var(--lime); color: var(--dkgreen); }
+  .tab-btn.active { background: var(--yellow); color: var(--dkgreen); }
+
+  /* PAGES */
+  .page { display: none; padding: 24px 16px 48px; max-width: 680px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .dino-hero {
+    text-align: center;
+    padding: 32px 16px 36px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(82,183,136,.3) 0%, transparent 70%);
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .dino-hero .dino { font-size: 4rem; display: block; margin-bottom: 8px; }
+  .dino-hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+  .dino-hero p { color: var(--sky); line-height: 1.5; }
+
+  /* NAME */
+  .name-field {
+    background: rgba(255,255,255,.07);
+    border: 2px solid var(--lime);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  .name-field label {
+    font-family: 'Fredoka One', cursive;
+    color: var(--lime);
+    display: block; margin-bottom: 8px;
+  }
+  .name-field input {
+    width: 100%; padding: 10px 14px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+  }
+
+  /* WORD CHIPS */
+  .word-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 16px 0;
+  }
+  .word-chip {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 8px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: transform .15s;
+    user-select: none;
+  }
+  .word-chip:hover { transform: scale(1.08); }
+  .chip-oo-long { background: var(--blue); color: #003040; }
+  .chip-oo-short { background: var(--purple); color: #fff; }
+  .chip-ow { background: var(--orange); color: #fff; }
+  .chip-ing { background: var(--lime); color: var(--dkgreen); }
+
+  /* SECTION CARD */
+  .s-card {
+    background: rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--lime);
+  }
+  .s-card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: var(--yellow);
+    margin-bottom: 12px;
+  }
+
+  /* SORT ZONES */
+  .sort-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .sort-zone {
+    background: rgba(255,255,255,.05);
+    border: 2px dashed rgba(255,255,255,.2);
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 90px;
+  }
+  .sort-zone h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .sort-zone.long-oo h3 { color: var(--blue); }
+  .sort-zone.short-oo h3 { color: var(--purple); }
+  .sort-zone.ow-sound h3 { color: var(--orange); }
+  .sort-zone.ing-ed h3 { color: var(--lime); }
+
+  /* INPUT */
+  .spell-input {
+    width: 100%; padding: 10px 14px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.07);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+  .spell-input:focus { outline: none; border-color: var(--lime); }
+
+  /* AUDIO BTN */
+  .audio-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    background: var(--purple);
+    border: none; border-radius: 10px;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    cursor: pointer;
+    margin: 6px 4px 6px 0;
+    transition: transform .15s;
+  }
+  .audio-btn:hover { transform: scale(1.05); }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--lime), #2d9055);
+    color: var(--dkgreen);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    border: none; border-radius: 14px;
+    cursor: pointer; margin-top: 16px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+
+  /* CELEBRATION */
+  .celebration {
+    display: none; text-align: center; padding: 48px 16px;
+  }
+  .celebration .big { font-size: 4rem; }
+  .celebration h2 { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--yellow); margin: 12px 0 8px; }
+  .celebration p { color: var(--sky); }
+
+  /* NAV BTNS */
+  .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .nav-btn {
+    flex: 1; padding: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    border: none; border-radius: 12px;
+    cursor: pointer; transition: transform .15s;
+  }
+  .nav-btn:hover { transform: translateY(-2px); }
+  .nav-next { background: var(--yellow); color: var(--dkgreen); }
+  .nav-back { background: rgba(255,255,255,.1); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showPage(0,this)">🦕 Home</button>
+  <button class="tab-btn" onclick="showPage(1,this)">📋 Word List</button>
+  <button class="tab-btn" onclick="showPage(2,this)">🔀 Sort It!</button>
+  <button class="tab-btn" onclick="showPage(3,this)">🎧 Hear & Spell</button>
+  <button class="tab-btn" onclick="showPage(4,this)">✏️ Use It!</button>
+  <button class="tab-btn" onclick="showPage(5,this)">📨 Submit</button>
+</div>
+
+<!-- PAGE 0: HOME -->
+<div class="page active" id="page0">
+  <div class="dino-hero">
+    <span class="dino">🦕</span>
+    <h1>Dino Spelling Adventure!</h1>
+    <p>Week 26 · Spelling Patterns: <strong style="color:var(--blue)">long /oo/</strong> · <strong style="color:var(--purple)">short /oo/</strong> · <strong style="color:var(--orange)">/ow/</strong> · <strong style="color:var(--lime)">-ing/-ed</strong></p>
+  </div>
+  <div class="name-field">
+    <label>👤 Your Name</label>
+    <input type="text" id="studentName" placeholder="First and last name...">
+  </div>
+  <div class="s-card">
+    <h2>🗺️ Your Adventure Map</h2>
+    <p style="color:var(--sky);line-height:1.6">
+      🦕 <strong>Page 1</strong> — Meet your spelling words<br>
+      🔀 <strong>Page 2</strong> — Sort words by sound<br>
+      🎧 <strong>Page 3</strong> — Listen & spell<br>
+      ✏️ <strong>Page 4</strong> — Use words in sentences<br>
+      📨 <strong>Page 5</strong> — Send to Ms. Dapkus!
+    </p>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn nav-next" onclick="showPage(1, document.querySelectorAll('.tab-btn')[1])">Start Adventure! 🦕</button>
+  </div>
+</div>
+
+<!-- PAGE 1: WORD LIST -->
+<div class="page" id="page1">
+  <div class="s-card">
+    <h2>📋 This Week's Spelling Words</h2>
+    <p style="color:var(--sky);margin-bottom:14px">Tap each word to hear it!</p>
+    <div class="word-grid">
+      <span class="word-chip chip-oo-long" onclick="speak('spoon')">🥄 spoon</span>
+      <span class="word-chip chip-oo-long" onclick="speak('drool')">🤤 drool</span>
+      <span class="word-chip chip-oo-short" onclick="speak('stood')">🧍 stood</span>
+      <span class="word-chip chip-oo-short" onclick="speak('hook')">🪝 hook</span>
+      <span class="word-chip chip-ow" onclick="speak('shout')">📢 shout</span>
+      <span class="word-chip chip-ow" onclick="speak('crowd')">👥 crowd</span>
+      <span class="word-chip chip-ing" onclick="speak('baking')">🥐 baking</span>
+      <span class="word-chip chip-ing" onclick="speak('hurried')">🏃 hurried</span>
+    </div>
+  </div>
+  <div class="s-card">
+    <h2>🎨 Color Code</h2>
+    <p style="color:var(--sky);line-height:1.8">
+      <span style="color:var(--blue)">■ Blue</span> = Long /oo/ (like "moon") — spoon, drool<br>
+      <span style="color:var(--purple)">■ Purple</span> = Short /oo/ (like "foot") — stood, hook<br>
+      <span style="color:var(--orange)">■ Orange</span> = /ow/ sound — shout, crowd<br>
+      <span style="color:var(--lime)">■ Green</span> = -ing / -ed endings — baking, hurried
+    </p>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn nav-back" onclick="showPage(0,document.querySelectorAll('.tab-btn')[0])">← Back</button>
+    <button class="nav-btn nav-next" onclick="showPage(2,document.querySelectorAll('.tab-btn')[2])">Sort It! →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: SORT -->
+<div class="page" id="page2">
+  <div class="s-card">
+    <h2>🔀 Sort the Words!</h2>
+    <p style="color:var(--sky);margin-bottom:14px">Type each word in the correct group:</p>
+    <div class="sort-grid">
+      <div class="sort-zone long-oo">
+        <h3>🔵 Long /oo/</h3>
+        <input class="spell-input" type="text" id="sort1" placeholder="word, word...">
+      </div>
+      <div class="sort-zone short-oo">
+        <h3>🟣 Short /oo/</h3>
+        <input class="spell-input" type="text" id="sort2" placeholder="word, word...">
+      </div>
+      <div class="sort-zone ow-sound">
+        <h3>🟠 /ow/ Sound</h3>
+        <input class="spell-input" type="text" id="sort3" placeholder="word, word...">
+      </div>
+      <div class="sort-zone ing-ed">
+        <h3>🟢 -ing / -ed</h3>
+        <input class="spell-input" type="text" id="sort4" placeholder="word, word...">
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn nav-back" onclick="showPage(1,document.querySelectorAll('.tab-btn')[1])">← Back</button>
+    <button class="nav-btn nav-next" onclick="showPage(3,document.querySelectorAll('.tab-btn')[3])">Hear & Spell →</button>
+  </div>
+</div>
+
+<!-- PAGE 3: AUDIO DICTATION -->
+<div class="page" id="page3">
+  <div class="s-card">
+    <h2>🎧 Hear & Spell!</h2>
+    <p style="color:var(--sky);margin-bottom:14px">Press the button to hear each word, then spell it!</p>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <button class="audio-btn" onclick="speak('spoon')">🔊 Word 1</button>
+        <input class="spell-input" type="text" id="d1" placeholder="Spell it here...">
+      </div>
+      <div>
+        <button class="audio-btn" onclick="speak('crowd')">🔊 Word 2</button>
+        <input class="spell-input" type="text" id="d2" placeholder="Spell it here...">
+      </div>
+      <div>
+        <button class="audio-btn" onclick="speak('hurried')">🔊 Word 3</button>
+        <input class="spell-input" type="text" id="d3" placeholder="Spell it here...">
+      </div>
+      <div>
+        <button class="audio-btn" onclick="speak('hook')">🔊 Word 4</button>
+        <input class="spell-input" type="text" id="d4" placeholder="Spell it here...">
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn nav-back" onclick="showPage(2,document.querySelectorAll('.tab-btn')[2])">← Back</button>
+    <button class="nav-btn nav-next" onclick="showPage(4,document.querySelectorAll('.tab-btn')[4])">Use It! →</button>
+  </div>
+</div>
+
+<!-- PAGE 4: SENTENCES -->
+<div class="page" id="page4">
+  <div class="s-card">
+    <h2>✏️ Use Your Words!</h2>
+    <p style="color:var(--sky);margin-bottom:14px">Write a sentence using each word:</p>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <label style="color:var(--yellow);font-family:'Fredoka One',cursive">🥄 spoon</label>
+        <input class="spell-input" type="text" id="s1" placeholder="Write a sentence using spoon...">
+      </div>
+      <div>
+        <label style="color:var(--yellow);font-family:'Fredoka One',cursive">📢 shout</label>
+        <input class="spell-input" type="text" id="s2" placeholder="Write a sentence using shout...">
+      </div>
+      <div>
+        <label style="color:var(--yellow);font-family:'Fredoka One',cursive">🏃 hurried</label>
+        <input class="spell-input" type="text" id="s3" placeholder="Write a sentence using hurried...">
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn nav-back" onclick="showPage(3,document.querySelectorAll('.tab-btn')[3])">← Back</button>
+    <button class="nav-btn nav-next" onclick="showPage(5,document.querySelectorAll('.tab-btn')[5])">Submit! →</button>
+  </div>
+</div>
+
+<!-- PAGE 5: SUBMIT -->
+<div class="page" id="page5">
+  <div class="s-card" id="submitCard">
+    <h2>📨 Send to Ms. Dapkus!</h2>
+    <p style="color:var(--sky);margin-bottom:16px">Ready to submit? Make sure you filled in your name on Page 1!</p>
+    <button class="submit-btn" onclick="submitAll()">🦕 Send My Spelling Adventure!</button>
+  </div>
+  <div class="celebration" id="celebration">
+    <div class="big">🦕🌟</div>
+    <h2>Roar-some Work!</h2>
+    <p style="color:var(--sky)">Your spelling adventure has been sent!<br>Ms. Dapkus is so proud of you! 🎉</p>
+  </div>
+</div>
+
+<script>
+function showPage(n, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function speak(word) {
+  const u = new SpeechSynthesisUtterance(word);
+  u.rate = 0.75; u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+function submitAll() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) { alert('Please go back to Page 1 and enter your name! 👤'); return; }
+
+  const payload = {
+    studentName: name,
+    sort_long_oo: document.getElementById('sort1').value,
+    sort_short_oo: document.getElementById('sort2').value,
+    sort_ow: document.getElementById('sort3').value,
+    sort_ing_ed: document.getElementById('sort4').value,
+    dictation_1: document.getElementById('d1').value,
+    dictation_2: document.getElementById('d2').value,
+    dictation_3: document.getElementById('d3').value,
+    dictation_4: document.getElementById('d4').value,
+    sentence_spoon: document.getElementById('s1').value,
+    sentence_shout: document.getElementById('s2').value,
+    sentence_hurried: document.getElementById('s3').value,
+    _subject: 'Dino Spelling Week 26 — ' + name
+  };
+
+  fetch('https://formspree.io/f/xqenwpor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(r => {
+    if (r.ok) {
+      document.getElementById('submitCard').style.display = 'none';
+      document.getElementById('celebration').style.display = 'block';
+    } else { alert('Something went wrong. Try again!'); }
+  }).catch(() => alert('Check your internet and try again!'));
+}
+</script>
+</body>
+</html>
